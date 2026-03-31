@@ -194,6 +194,8 @@ impl<R: Reading> ReadingInternal for R {
                         // send the message for further processing
                         if let Err(e) = inbound_message_sender.try_send(msg) {
                             node.stats().register_failure();
+                            #[cfg(feature = "metrics")]
+                            metrics::increment_counter(metrics::tcp::FAILURES);
                             match e {
                                 mpsc::error::TrySendError::Full(_) => {
                                     // avoid log flooding
@@ -275,6 +277,8 @@ impl<D: Decoder> Decoder for CountingCodec<D> {
                 self.acc = 0;
                 self.node.known_peers().register_received_message(self.addr.ip(), read_len);
                 self.node.stats().register_received_message(read_len);
+                #[cfg(feature = "metrics")]
+                metrics::increment_counter_by(metrics::tcp::BYTES_RECEIVED, read_len as u64);
             } else {
                 self.acc = read_len;
             }

@@ -169,6 +169,14 @@ mod built_info {
     include!(concat!(env!("OUT_DIR"), "/built.rs"));
 }
 
+/// Increments a counter with the given name by the given value.
+///
+/// This extends snarkVM's `increment_counter` (which only increments by 1) to support
+/// arbitrary increments, needed for byte-volume counters.
+pub fn increment_counter_by(name: &'static str, value: u64) {
+    ::metrics::counter!(name).increment(value);
+}
+
 /// Sets the build information metric with version details as labels.
 /// The resulting metric will show as:
 /// snarkos_build_info{version="4.2.1",git_commit="abc123",git_branch="main",features="cuda,metrics"} 1

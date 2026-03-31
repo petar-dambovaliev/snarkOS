@@ -703,6 +703,9 @@ impl<N: Network> Primary<N> {
         /* Proceeding to sign & propose the batch. */
         info!("Proposing a batch with {} transmissions for round {round}...", transmissions.len());
 
+        #[cfg(feature = "metrics")]
+        metrics::histogram(metrics::bft::PROPOSAL_BATCH_TRANSMISSIONS, transmissions.len() as f64);
+
         // Retrieve the private key.
         let private_key = *self.gateway.account().private_key();
         // Retrieve the committee ID.

@@ -471,6 +471,8 @@ impl<N: Network> BFT<N> {
         }
         // If the timer has expired, and we can achieve quorum threshold (N - f) without the leader, return 'true'.
         if self.is_timer_expired() {
+            #[cfg(feature = "metrics")]
+            metrics::increment_counter(metrics::bft::LEADER_TIMEOUT);
             debug!("BFT (timer expired) - Advancing from round {current_round} to the next round (without the leader)");
             return true;
         }
@@ -758,6 +760,8 @@ impl<N: Network> BFT<N> {
                 }
 
                 trace!("Committed {count} certificates to the DAG");
+                #[cfg(feature = "metrics")]
+                metrics::histogram(metrics::bft::COMMIT_SUBDAG_CERTIFICATES, count as f64);
             }
 
             // Update the validator telemetry.

@@ -124,6 +124,8 @@ where
                     .map_err(|e| {
                         error!(parent: self.tcp().span(), "can't send a message to {}: {}", addr, e);
                         self.tcp().stats().register_failure();
+                        #[cfg(feature = "metrics")]
+                        metrics::increment_counter(metrics::tcp::FAILURES);
                         io::ErrorKind::Other.into()
                     })
                     .map(|_| delivery)
@@ -155,6 +157,8 @@ where
                 let _ = message_sender.try_send(msg).map_err(|e| {
                     error!(parent: self.tcp().span(), "can't send a message to {}: {}", addr, e);
                     self.tcp().stats().register_failure();
+                    #[cfg(feature = "metrics")]
+                    metrics::increment_counter(metrics::tcp::FAILURES);
                 });
             }
 
@@ -235,6 +239,8 @@ impl<W: Writing> WritingInternal for W {
                         let _ = wrapped_msg.delivery_notification.send(Ok(()));
                         node.known_peers().register_sent_message(addr.ip(), len);
                         node.stats().register_sent_message(len);
+                        #[cfg(feature = "metrics")]
+                        metrics::increment_counter_by(metrics::tcp::BYTES_SENT, len as u64);
                         trace!(parent: node.span(), "sent {}B to {}", len, addr);
                     }
                     Err(e) => {
